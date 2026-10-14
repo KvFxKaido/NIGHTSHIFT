@@ -231,6 +231,26 @@ def parameters(archive):
     write("mc3-gd-parameters", ["File", "Block", "Key", "Value"], rows)
 
 
+# Camera fields kept per file, in this order; a field a camera does not have is blank.
+CAMERA_FIELDS = [
+    "SSSpeedMin", "SSSpeedMax", "SSFovMin", "SSFovMax", "SSDistMin", "SSDistMax", "SSDistScale", "SSFilter",
+    "Offset", "TrackTo", "AppXRot", "AppRot", "AppInc", "AppDec", "MinAppXZPos", "MaxAppXZPos",
+    "CameraFOV", "SSFov",
+]
+
+
+def cameras(archive):
+    rows = []
+    for path in archive.entries:
+        if not path.startswith("tune/camera/") or path.endswith(".camfx"):
+            continue
+        name, kind = path.removeprefix("tune/camera/").rsplit(".", 1)
+        car, _, camera = name.rpartition("_") if name.startswith("vp_") else ("", "", name)
+        fields = values(parse(archive.text(path))[0]["children"])
+        rows.append([car, camera, kind] + [fields.get(f, "") for f in CAMERA_FIELDS])
+    write("mc3-gd-cameras", ["Car", "Camera", "Kind"] + CAMERA_FIELDS, rows)
+
+
 def main(path):
     archive = Archive(path)
     rival_ids, _ = rivals(archive)
@@ -240,6 +260,7 @@ def main(path):
     rubber_banding(archive)
     races_available(archive)
     parameters(archive)
+    cameras(archive)
 
 
 if __name__ == "__main__":

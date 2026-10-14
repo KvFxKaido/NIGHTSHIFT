@@ -34,6 +34,12 @@ export interface ChaseCamera {
   fov: number;
   fovAtSpeed: number;
   follow?: ChaseFollow;
+  /**
+   * The speeds, in m/s, between which the "atSpeed" terms are added: none below
+   * `from`, all of them from `to` up. Without one they grow from standstill to the
+   * car's top speed, as every camera did before Midnight Club 3's were read.
+   */
+  speedWindow?: { from: number; to: number };
 }
 
 /**
@@ -79,6 +85,21 @@ export const CHASE_CAMERAS = {
     lookHeight: 0.82, lookAhead: 2.6, lookAheadAtSpeed: 4.8, fov: 62, fovAtSpeed: 15,
     // Full braking is about 20 m/s², where compression reaches its limit and not
     // before; a launch is about 9, a metre and a half of pullback.
+    follow: { carried: 1, pullback: 0.16, compression: 0.075, maxPullback: 2, maxCompression: 1.5, response: 3.5 },
+  },
+  // An experiment (2026-10-14): Midnight Club 3's own close chase camera, read
+  // off the disc (design/reference/midnight-club/gamedata, mc3-gd-cameras.csv;
+  // design/SPEED.md, "What MC3 does"). Every car's chase cameras widen the FOV 40
+  // to 60 degrees between 15 and 55 m/s, and its closest one, chase1, sits about
+  // 3.8 m back easing to 5.7 m, pitched 8 degrees down onto a point 1.5 m up the
+  // car. MC3's FOV is taken as vertical, the wider reading of a number whose axis
+  // the files do not say. Carried like Standard B, since MC3's distance comes
+  // from its speed window, not from trailing. Here to be driven against
+  // Standard; a saved choice of it falls back to Standard when it goes.
+  mc3: {
+    label: "MC3", distance: 3.8, distanceAtSpeed: 1.9, height: 2.03, heightAtSpeed: 0.27,
+    lookHeight: 1.5, lookAhead: 0, lookAheadAtSpeed: 0, fov: 40, fovAtSpeed: 20,
+    speedWindow: { from: 15, to: 55 },
     follow: { carried: 1, pullback: 0.16, compression: 0.075, maxPullback: 2, maxCompression: 1.5, response: 3.5 },
   },
   far: {

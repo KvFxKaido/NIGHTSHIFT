@@ -52,10 +52,11 @@ test("the standard chase camera keeps the framing the game shipped with", () => 
   assert.equal(isChaseCameraId("toString"), false);
 });
 
-test("changing camera steps near, standard, standard B, far and wraps", () => {
-  // Standard B sits beside Standard so one press compares the two.
+test("changing camera steps near, standard, standard B, MC3, far and wraps", () => {
+  // Standard B sits beside Standard so one press compares the two, and MC3 beside it.
   assert.equal(nextChaseCamera("standard"), "standardB");
-  assert.equal(nextChaseCamera("standardB"), "far");
+  assert.equal(nextChaseCamera("standardB"), "mc3");
+  assert.equal(nextChaseCamera("mc3"), "far");
   assert.equal(nextChaseCamera("far"), "near");
   assert.equal(nextChaseCamera("near"), "standard");
 });
@@ -68,7 +69,22 @@ test("standard B is Standard's framing with a follow, and only it has one", () =
   assert.deepEqual(standardB, standard);
   assert.equal(follow.carried, 1);
   for (const [id, camera] of Object.entries(CHASE_CAMERAS)) {
-    assert.equal("follow" in camera, id === "standardB", id);
+    assert.equal("follow" in camera, id === "standardB" || id === "mc3", id);
+  }
+});
+
+test("the MC3 camera is Midnight Club 3's close chase camera, carried like Standard B", () => {
+  // Read off the disc (mc3-gd-cameras.csv): FOV 40 to 60 between 15 and 55 m/s, and
+  // chase1's 3.8 m easing to 5.7 m, pitched 8 degrees onto a point 1.5 m up.
+  const mc3 = CHASE_CAMERAS.mc3;
+  assert.deepEqual(mc3.speedWindow, { from: 15, to: 55 });
+  assert.equal(mc3.fov, 40);
+  assert.equal(mc3.fov + mc3.fovAtSpeed, 60);
+  assert.equal(mc3.distance, 3.8);
+  assert.ok(Math.abs(mc3.distance + mc3.distanceAtSpeed - 5.7) < 1e-9);
+  assert.deepEqual(mc3.follow, CHASE_CAMERAS.standardB.follow);
+  for (const [id, camera] of Object.entries(CHASE_CAMERAS)) {
+    assert.equal("speedWindow" in camera, id === "mc3", id);
   }
 });
 

@@ -370,6 +370,10 @@ export function render(
   const forwardZ = -Math.cos(car.heading);
   updateCameraOrbit(view.cameraOrbit, cameraLook, car.speed, frameDelta);
   const chase: ChaseCamera = CHASE_CAMERAS[view.chaseCamera];
+  // How much of each "atSpeed" term applies: to the car's top speed, or across the camera's own window.
+  const atSpeed = chase.speedWindow
+    ? Math.min(1, Math.max(0, (car.speed - chase.speedWindow.from) / (chase.speedWindow.to - chase.speedWindow.from)))
+    : speedRatio;
   // A carried camera goes where the car went before anything is eased, so the
   // easing below is left only the framing to settle, not the car to catch.
   let speedChange = 0;
@@ -381,7 +385,7 @@ export function render(
     view.cameraTarget.z += carried.dz;
     speedChange = carried.distance;
   } else view.chaseFollow.known = false;
-  const distance = chase.distance + speedRatio * chase.distanceAtSpeed + speedChange;
+  const distance = chase.distance + atSpeed * chase.distanceAtSpeed + speedChange;
   // Follow where the car is travelling, not where it is pointing. Locked to the
   // heading, a slide rotates the camera with the body: the car sits square in
   // frame and the whole world swings, so slip reads as the car translating
@@ -398,10 +402,10 @@ export function render(
   const horizontalDistance = distance * Math.cos(view.cameraOrbit.pitchOffset);
   const targetPosition = new THREE.Vector3(
     car.x + Math.sin(orbitHeading) * horizontalDistance,
-    car.y + chase.height + speedRatio * chase.heightAtSpeed + Math.sin(view.cameraOrbit.pitchOffset) * distance,
+    car.y + chase.height + atSpeed * chase.heightAtSpeed + Math.sin(view.cameraOrbit.pitchOffset) * distance,
     car.z + Math.cos(orbitHeading) * horizontalDistance,
   );
-  const lookAhead = chase.lookAhead + speedRatio * chase.lookAheadAtSpeed;
+  const lookAhead = chase.lookAhead + atSpeed * chase.lookAheadAtSpeed;
   const forwardFocus = Math.max(0, Math.cos(view.cameraOrbit.yawOffset));
   const targetLook = new THREE.Vector3(
     car.x + forwardX * lookAhead * forwardFocus,
@@ -431,7 +435,7 @@ export function render(
   view.camera.position.copy(view.cameraPosition);
   view.camera.lookAt(view.cameraTarget);
   view.camera.clearViewOffset();
-  view.camera.fov = chase.fov + speedRatio * chase.fovAtSpeed;
+  view.camera.fov = chase.fov + atSpeed * chase.fovAtSpeed;
   if (view.garageCutscene?.kind === "exit") {
     const shot = view.garageCutscene;
     const progress = shotProgress(shot);

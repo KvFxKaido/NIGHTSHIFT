@@ -79,7 +79,8 @@ def decode_name(names, offset, previous):
             name += previous[:length]
             i += 2
         else:
-            name += CHARSET[codes[i]]
+            # Codes 48 to 55 are outside CHARSET; three Xbox names use 48. Kept visible.
+            name += CHARSET[codes[i]] if codes[i] < len(CHARSET) else f"[{codes[i]}]"
             i += 1
     return name
 

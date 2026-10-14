@@ -1,7 +1,7 @@
 # Sense of speed
 
 Where the chase camera stands against GDD §14, measured, and what might be done
-about it. One thing here is built (Standard B). Nothing here is decided: the
+about it. Two things here are built (Standard B and MC3). Nothing here is decided: the
 proposals are an assistant's, written down on 2026-09-20 so they are not lost in
 a chat log, and each is Shawn's call.
 
@@ -47,6 +47,36 @@ Also measured, for what the eye has to work with:
 - Lamp pools are unlit decals (`MeshBasicMaterial`). A car passing under a lamp
   does not change at all.
 - Wind already rises with speed (`windLevel`, speed to the power 1.5).
+
+## What MC3 does (read off the disc, 2026-10-14)
+
+Midnight Club 3's camera files are plain text, the same on PS2 and Xbox
+(`design/reference/midnight-club/gamedata/mc3-gd-cameras.csv` and its README).
+Its closest chase camera, `chase1`, next to Standard as measured above:
+
+| | MC3 `chase1` (median of 94 cars) | Standard |
+|---|---|---|
+| FOV at rest | 40 | 62° |
+| FOV at speed | 60, reached at 123 mph | 77°, at 140 mph |
+| Where the FOV widens | between 34 and 123 mph only | linearly from standstill |
+| Distance at rest | 3.8 m | 7.2 m |
+| Distance at speed | 5.75 m | 18.6 m |
+| Looks at | a point 1.58 m up the car, from 8° above | 0.82 m up, 2.6 m ahead, from 3.15 m |
+
+Facts: the numbers, and that every car's chase cameras share the FOV rule and
+its 15 to 55 window (m/s by inference). Not known: whether MC3's FOV is vertical
+or horizontal. Either way its widest is narrower than Standard's narrowest: 60
+read as vertical is under 62, and read as horizontal it is about 47 vertical.
+Near and Far were fitted to MC3 by eye on 2026-09-12; these are the numbers
+those frames came from.
+
+Built to drive (2026-10-14): **MC3** (`?camera=mc3`, after Standard B in the
+cycle), `chase1`'s framing on Standard B's carried follow, with the FOV taken as
+vertical, the wider reading. Its "atSpeed" terms work across its own speed
+window, 15 to 55 m/s, instead of standstill to top speed (`speedWindow` in
+`camera.ts`). At Ridge Circuit at about 110 mph it holds the car large in the
+lower half of the frame where Standard draws it small up the road. It is an
+experiment beside Standard, like Standard B, and Shawn's thumbs decide it.
 
 ## Why that probably costs speed (inference)
 

@@ -32,6 +32,7 @@ opens the .iso):
 | `mc3-gd-prizes.csv` | reward item (138) | `IndividualRewards` in the same file: prize cars' cash value and config |
 | `mc3-gd-rubber-banding.csv` | rubber-band field (120) | `definitions.rubberbanding`, four flows by career order |
 | `mc3-gd-races-available.csv` | city band (32) | `RacesAvailable` in `tune/progress/<city>.progress` |
+| `mc3-gd-cameras.csv` | camera (590) | `tune/camera/*.camtrackcs`, `*.campovcs`: every car's four chase cameras, point of view and reverse, plus the pause and ability cameras, with their speed, FOV and distance fields |
 | `mc3-gd-parameters.csv` | tuning value (235) | the small key/value files: knowledge base, rewards, flow, dynamic difficulty, side quests, filler races, race setup, time of day, vehicle setup, race select, mediators |
 
 ## Reading the unlock rules
@@ -86,6 +87,24 @@ confirmed nor contradicted.
 
 The workbook keeps its own rows and confidence; this table is the evidence for
 changing them when the workbook is next revised and exported.
+
+## The chase cameras
+
+Every car has its own `chase1` to `chase4` (near to far), `pov` and `reverse`.
+The camera files are byte for byte the same on the PS2 and Xbox discs. What all
+94 cars share in every chase camera: the FOV widens from 40 to 60 between speeds
+15 and 55, filtered at 0.1, and the camera is pitched 8 degrees (`AppXRot`).
+What a car sets is its distance, eased between `SSDistMin` and `SSDistMax` over
+the same speeds, and the height of the point it looks at (`TrackTo`). Medians
+over the 94 cars: `chase1` 3.8 m to 5.75 m, looking at a point 1.58 m up;
+`chase2` 4.9 to 6.75 m; `chase3` 5.2 to 7.1 m; `chase4` 5.2 to 9.65 m. The point
+of view camera is a fixed 50.
+
+*Inference:* speeds are m/s (15 to 55 is 34 to 123 mph, and the game's own speeds
+are metres and seconds), and distances are metres. *Not known:* whether the FOV
+is vertical, as three.js's is, or horizontal; the files do not say. `SSDistScale`
+(0.8 on the near cameras, 1.0 on the far ones) is read but not interpreted.
+`design/SPEED.md` sets these against NIGHTSHIFT's cameras.
 
 ## What bears on NIGHTSHIFT
 
